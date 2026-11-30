@@ -1,7 +1,10 @@
 <?php
+// Exige tipos de datos exactos en este archivo.
 declare(strict_types=1);
+// Carga las funciones de sesión, seguridad y base de datos.
 require __DIR__ . '/seguridad.php';
 
+// Si el usuario ya inició sesión, lo redirige directo al panel.
 if (!empty($_SESSION['id_usuario'])) {
     redirigir('panel.php');
 }
@@ -35,6 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'reenv
         $nuevoCodigo = generar_codigo_verificacion();
         $expMin = (int)($config['correo']['minutos_expiracion'] ?? 10);
 
+        // Genera un código nuevo y reinicia el tiempo de espera y el contador de intentos.
         $_SESSION['pendiente_registro']['codigo'] = $nuevoCodigo;
         $_SESSION['pendiente_registro']['expira'] = time() + ($expMin * 60);
         $_SESSION['pendiente_registro']['intentos'] = 0;
@@ -60,6 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'verif
         $pend = $_SESSION['pendiente_registro'];
         $codigoIngresado = trim((string)($_POST['codigo_verificacion'] ?? ''));
 
+        // Comprueba que el código no haya caducado ni superado el límite de intentos.
         if (time() > (int)($pend['expira'] ?? 0)) {
             unset($_SESSION['pendiente_registro']);
             $errores[] = 'El código de verificación ha expirado. Completa el registro nuevamente.';
@@ -86,6 +91,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'verif
                     unset($_SESSION['pendiente_registro']);
                     $errores[] = 'Rol no permitido.';
                 } else {
+                    // Inserta el nuevo usuario usando los datos guardados durante el primer paso.
                     $ins = $pdo->prepare(
                         'INSERT INTO usuarios (nombre, correo, password_hash, id_rol)
                          VALUES (:n, :c, :h, :r)'
@@ -103,6 +109,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'verif
                     redirigir('login.php');
                 }
             } catch (PDOException $ex) {
+                // El código 23000 indica duplicidad (por ejemplo, si el correo ya fue registrado).
                 if ($ex->getCode() === '23000') {
                     unset($_SESSION['pendiente_registro']);
                     $errores[] = 'Ese correo ya está registrado.';
@@ -127,6 +134,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? 'crear') === '
         $pass2 = (string)($_POST['password2'] ?? '');
         $rolElegido = (string)($_POST['rol'] ?? '');
 
+        // Revisa captcha, campos obligatorios, reglas de contraseña y rol permitido.
         if (!captcha_aprobado()) {
             $errores[] = 'Debes resolver el captcha para registrarte.';
         }
@@ -161,12 +169,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? 'crear') === '
                 if ($idRol === false) {
                     $errores[] = 'Rol no permitido.';
                 } else {
+                    // Verifica que el correo no esté ocupado antes de enviar el código.
                     $stCorreo = db()->prepare('SELECT 1 FROM usuarios WHERE correo = :c LIMIT 1');
                     $stCorreo->execute([':c' => $correo]);
 
                     if ($stCorreo->fetchColumn() !== false) {
                         $errores[] = 'Ese correo ya está registrado.';
                     } else {
+                        // Guarda temporalmente los datos y la contraseña cifrada hasta confirmar el correo.
                         $codigo = generar_codigo_verificacion();
                         $expMin = (int)($config['correo']['minutos_expiracion'] ?? 10);
                         $hash = password_hash($pass, PASSWORD_BCRYPT, ['cost' => 12]);
@@ -199,6 +209,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? 'crear') === '
     }
 }
 
+// Alterna entre la pantalla para ingresar el código (paso 2) y el formulario de datos (paso 1).
 $pendienteActivo = !empty($_SESSION['pendiente_registro']) && is_array($_SESSION['pendiente_registro']);
 $correoPendiente = $pendienteActivo ? (string)($_SESSION['pendiente_registro']['correo'] ?? '') : '';
 $mensajeFlash = flash();
@@ -223,6 +234,7 @@ $mensajeFlash = flash();
         <img class="ilustracion" src="assets/img/libros.svg" alt="" width="300" height="178">
     </aside>
     <main class="auth-form">
+        <!-- Vista del paso 2: confirmar el código enviado por correo -->
         <?php if ($pendienteActivo): ?>
             <h1>Verificar correo</h1>
             <p class="sub">Ingresa el código de 6 dígitos enviado a <strong><?= e($correoPendiente) ?></strong>.</p>
@@ -246,6 +258,7 @@ $mensajeFlash = flash();
                 <button type="submit">Confirmar y crear cuenta</button>
             </form>
 
+            <!-- Acciones para pedir otro código o regresar a editar los datos -->
             <form method="post" novalidate>
                 <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
                 <input type="hidden" name="accion" value="reenviar_codigo">
@@ -257,6 +270,7 @@ $mensajeFlash = flash();
                 <input type="hidden" name="accion" value="cancelar_verificacion">
                 <button type="submit" class="boton-enlace">Cambiar datos o correo</button>
             </form>
+        <!-- Vista del paso 1: llenar datos iniciales de registro -->
         <?php else: ?>
             <h1>Crear cuenta</h1>
             <p class="sub">Completa tus datos para registrarte.</p>
@@ -291,6 +305,7 @@ $mensajeFlash = flash();
                     <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M14 10h4M14 14h4M6 17c.5-2 5.5-2 6 0"/></svg>
                     <select id="rol" name="rol" required>
                         <option value="">Selecciona…</option>
+                        <!-- Carga solo los roles permitidos para autorregistro desde la configuración. -->
                         <?php foreach ($config['roles_autoregistro'] as $r): ?>
                             <option value="<?= e($r) ?>" <?= $r === $rolElegido ? 'selected' : '' ?>><?= e(ucfirst($r)) ?></option>
                         <?php endforeach; ?>
@@ -304,6 +319,7 @@ $mensajeFlash = flash();
                     <button type="button" class="ojo" data-objetivo="password" aria-label="Mostrar contraseña" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
                 </div>
 
+                <!-- Indicadores visuales actualizados en vivo por registro_password.js -->
                 <ul id="requisitos-password" class="requisitos-pass" aria-label="Requisitos de contraseña">
                     <li id="req-longitud" class="req-item">
                         <span class="req-indicador" aria-hidden="true">○</span>

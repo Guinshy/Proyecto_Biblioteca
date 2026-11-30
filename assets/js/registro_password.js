@@ -1,12 +1,15 @@
+// Aísla las variables del archivo para evitar conflictos con otros scripts del proyecto.
 (function () {
     const passInput = document.getElementById('password');
     const pass2Input = document.getElementById('password2');
     const coincidenciaEl = document.getElementById('coincidencia-password');
 
+    // Solo funciona en páginas que tengan ambos campos de contraseña.
     if (!passInput || !pass2Input) {
         return;
     }
 
+    // Define cada regla de seguridad de la contraseña y cómo comprobarla.
     const reglas = {
         longitud: {
             el: document.getElementById('req-longitud'),
@@ -34,6 +37,7 @@
         }
     };
 
+    // Revisa cada regla según lo escrito y cambia su estilo e ícono (✓ o ○).
     function actualizarRequisitos() {
         const val = passInput.value;
         Object.keys(reglas).forEach(function (clave) {
@@ -50,6 +54,7 @@
         });
     }
 
+    // Compara ambas contraseñas y muestra en pantalla si coinciden o no.
     function actualizarCoincidencia() {
         if (!coincidenciaEl) {
             return;
@@ -57,6 +62,7 @@
         const p1 = passInput.value;
         const p2 = pass2Input.value;
 
+        // Oculta el aviso si el segundo campo aún está vacío.
         if (p2.length === 0) {
             coincidenciaEl.hidden = true;
             coincidenciaEl.textContent = '';
@@ -76,13 +82,16 @@
         }
     }
 
+    // Actualiza reglas y coincidencia al escribir en la contraseña principal.
     passInput.addEventListener('input', function () {
         actualizarRequisitos();
         actualizarCoincidencia();
     });
 
+    // Revisa si coinciden cada vez que se escribe en la confirmación de contraseña.
     pass2Input.addEventListener('input', actualizarCoincidencia);
 
+    // Ejecuta una revisión inicial al cargar la página.
     actualizarRequisitos();
     actualizarCoincidencia();
 })();

@@ -1,7 +1,9 @@
+// Aísla las variables del archivo para evitar conflictos con otros scripts del proyecto.
 (function () {
     const forms = document.querySelectorAll('form');
     const erroresBox = document.getElementById('errores-cliente');
 
+    // Muestra o limpia los mensajes de error en pantalla, protegiendo el texto para que no se interprete como código.
     function mostrarErrores(lista) {
         if (!erroresBox) {
             return;
@@ -17,6 +19,7 @@
         }).join('');
     }
 
+    // Revisa los formularios que no usan el flujo de captcha antes de permitir su envío.
     forms.forEach(function (form) {
         if (form.dataset.captchaForm) {
             return;
@@ -27,6 +30,7 @@
             const correoInput = form.querySelector('#correo');
             const passInput = form.querySelector('#password');
 
+            // Revisa que el correo esté escrito si el campo existe y está activo.
             if (correoInput && !correoInput.disabled) {
                 const valCorreo = correoInput.value.trim();
                 if (!valCorreo) {
@@ -41,6 +45,7 @@
                 }
             }
 
+            // Detiene el envío si hubo errores o limpia mensajes anteriores si todo está bien.
             if (errores.length > 0) {
                 ev.preventDefault();
                 mostrarErrores(errores);
@@ -51,6 +56,7 @@
     });
 
     // Botones mostrar / ocultar contraseña (data-objetivo)
+    // Alterna entre contraseña oculta y texto visible al hacer clic en cada botón con ícono de ojo.
     document.querySelectorAll('button.ojo[data-objetivo]').forEach(function (btn) {
         btn.addEventListener('click', function () {
             const idInput = btn.getAttribute('data-objetivo');

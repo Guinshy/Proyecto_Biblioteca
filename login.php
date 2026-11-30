@@ -1,18 +1,24 @@
 <?php
+// Exige tipos de datos estrictos en este archivo.
 declare(strict_types=1);
 
+// Carga las funciones de sesión, seguridad y base de datos.
 require __DIR__ . '/seguridad.php';
 
+// Si el usuario ya tiene sesión iniciada, lo envía directo al panel.
 if (!empty($_SESSION['id_usuario'])) {
     redirigir('panel.php');
 }
 
 $error = null;
 $correo = '';
+// Recupera mensajes guardados entre páginas (por ejemplo, tras cerrar sesión o registrarse).
 $mensaje = flash();
 
+// Mensaje genérico para no revelar si el correo existe o si la cuenta está bloqueada.
 const MSG_FALLO = 'Credenciales incorrectas o cuenta bloqueada temporalmente.';
 
+// Procesa el envío del formulario de inicio de sesión.
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_valido()) {
         http_response_code(400);
@@ -29,6 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $minBloqueo = (int)$config['minutos_bloqueo'];
 
         try {
+            // Busca el usuario y su rol, y calcula si tiene un bloqueo activo o ya vencido.
             $st = db()->prepare(
                 'SELECT u.id_usuario, u.nombre, u.password_hash, u.activo,
                         u.intentos_fallidos, r.nombre_rol,
@@ -45,6 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $u =$st->fetch();
 
             // Verificación de hash incluso si el usuario no existe.
+            // Mantiene un tiempo de respuesta similar para no delatar correos inexistentes.
             $hashAComparar =$u['password_hash']
                 ?? password_hash(
                     'relleno-tiempo-constante',
@@ -97,11 +105,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ]);
                 }
 
-                // Renovar sesión.
+                // Renovar sesión para evitar que se reutilice el identificador anterior.
                 session_regenerate_id(true);
 
+                // Guarda los datos básicos del usuario en la sesión activa.
                 $_SESSION['id_usuario'] = (int)$u['id_usuario'];$_SESSION['nombre'] = $u['nombre'];$_SESSION['rol'] = $u['nombre_rol'];$_SESSION['ultima_actividad'] = time();
 
+                // Limpia el token CSRF usado en este envío.
                 unset($_SESSION['csrf']);
 
                 bitacora((int)$u['id_usuario'], 'LOGIN_OK');
@@ -128,6 +138,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                         $nuevos =$previos + 1;
 
+                        // Bloquea la cuenta si se alcanzó el límite de intentos fallidos.
                         if ($nuevos >=$maxIntentos) {
 
                             db()->prepare(
@@ -180,6 +191,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         } catch (PDOException $ex) {
 
+            // Guarda el detalle técnico en el registro del servidor sin mostrarlo al usuario.
             error_log('Error en login: ' . $ex->getMessage());$error = 'No se pudo iniciar sesión. Inténtalo más tarde.';
         }
     }
@@ -304,18 +316,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         </div>
 
+        <!-- Muestra avisos generales si existen (por ejemplo, tras cerrar sesión). -->
         <?php if ($mensaje): ?>
             <p class="alerta ok"><?= e($mensaje) ?></p>
         <?php endif; ?>
 
+        <!-- Muestra el mensaje de error si falló el inicio de sesión o la validación. -->
         <?php if ($error): ?>
             <p class="alerta error"><?= e($error) ?></p>
         <?php endif; ?>
 
+        <!-- Contenedor donde JavaScript muestra errores detectados antes de enviar. -->
         <div id="errores-cliente" class="alerta error" hidden></div>
 
+        <!-- novalidate delega la validación visual a los scripts; data-captcha-form activa el modal de captcha. -->
         <form method="post" novalidate data-captcha-form="login">
 
+            <!-- Token oculto para comprobar que el envío proviene de este formulario. -->
             <input
                 type="hidden"
                 name="csrf"
@@ -331,6 +348,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <path d="m3 7 9 6 9-6"/>
                 </svg>
 
+                <!-- Conserva el correo escrito si hubo un error y el usuario reintenta. -->
                 <input
                     id="correo"
                     name="correo"
@@ -364,6 +382,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     placeholder="Ingresa tu contraseña"
                 >
 
+                <!-- Botón controlado por login.js para alternar entre ver y ocultar la contraseña. -->
                 <button
                     type="button"
                     class="ojo"
@@ -403,8 +422,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 </div>
 
+<!-- Incluye la ventana emergente de verificación por captcha. -->
 <?php require __DIR__ . '/captcha_modal.php'; ?>
 
+<!-- Scripts para mostrar/ocultar contraseña, validar/enviar captcha y animar la carga inicial. -->
 <script src="assets/js/login.js"></script>
 <script src="assets/js/captcha_modal.js"></script>
 <script src="assets/js/preloader.js"></script>

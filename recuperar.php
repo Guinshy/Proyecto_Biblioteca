@@ -1,7 +1,10 @@
 <?php
+// Exige tipos de datos exactos en este archivo.
 declare(strict_types=1);
+// Carga las funciones de sesión, seguridad y base de datos.
 require __DIR__ . '/seguridad.php';
 
+// Si ya hay sesión iniciada, redirige directamente al panel.
 if (!empty($_SESSION['id_usuario'])) {
     redirigir('panel.php');
 }
@@ -10,7 +13,7 @@ $errores = [];
 $correoInput = '';
 $maxIntentosCodigo = (int)($config['correo']['max_intentos_codigo'] ?? 5);
 
-// Cancelar proceso de recuperación
+// Cancelar proceso de recuperación y limpiar los datos temporales de sesión.
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'cancelar_recuperacion') {
     if (!csrf_valido()) {
         http_response_code(400);
@@ -21,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'cance
     }
 }
 
-// Reenviar código de recuperación
+// Reenviar código de recuperación generando uno nuevo y reiniciando su vigencia e intentos.
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'reenviar_recuperacion') {
     if (!csrf_valido()) {
         http_response_code(400);
@@ -59,6 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'resta
         $nuevaPass = (string)($_POST['password'] ?? '');
         $confPass = (string)($_POST['password2'] ?? '');
 
+        // Revisa primero que el código no haya caducado ni superado el límite de intentos.
         if (time() > (int)($rec['expira'] ?? 0)) {
             unset($_SESSION['recuperacion_pass']);
             $errores[] = 'El código de verificación ha expirado. Solicita uno nuevo.';
@@ -69,6 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'resta
             }
             $errores[] = 'Se excedió el número máximo de intentos. Solicita un nuevo código.';
         } else {
+            // Valida las reglas de seguridad y coincidencia de la nueva contraseña.
             if (strlen($nuevaPass) < 8 || strlen($nuevaPass) > 72) {
                 $errores[] = 'La contraseña debe tener entre 8 y 72 caracteres.';
             } elseif (!preg_match('/[A-Z]/', $nuevaPass)) {
@@ -84,6 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'resta
 
             if (!$errores) {
                 $codigoEsperado = (string)($rec['codigo'] ?? '');
+                // Compara el código de 6 dígitos de forma segura contra ataques de temporización.
                 $codigoValido = $codigoEsperado !== ''
                     && preg_match('/^\d{6}$/', $codigoIngresado)
                     && hash_equals($codigoEsperado, $codigoIngresado);
@@ -104,6 +110,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'resta
                         $errores[] = 'No se pudo completar el restablecimiento. Solicita un nuevo código.';
                     } else {
                         try {
+                            // Cifra la nueva contraseña y limpia bloqueos o intentos previos en la cuenta.
                             $nuevoHash = password_hash($nuevaPass, PASSWORD_BCRYPT, ['cost' => 12]);
                             $upd = db()->prepare(
                                 'UPDATE usuarios
@@ -150,6 +157,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? 'solicitar_cod
             $errores[] = 'El correo no es válido. Debe tener @ y un dominio con extensión (ej. nombre@correo.com).';
         } else {
             try {
+                // Busca el correo en la base de datos para verificar si existe y está activo.
                 $st = db()->prepare(
                     'SELECT id_usuario, correo, activo
                      FROM usuarios
@@ -166,6 +174,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? 'solicitar_cod
                     bitacora((int)$usuario['id_usuario'], 'CODIGO_RECUPERACION_INACTIVA', $correoInput);
                     $errores[] = 'La cuenta asociada a este correo está inactiva.';
                 } else {
+                    // Guarda el código temporal en la sesión con su tiempo de caducidad.
                     $codigo = generar_codigo_verificacion();
                     $expMin = (int)($config['correo']['minutos_expiracion'] ?? 10);
 
@@ -194,6 +203,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? 'solicitar_cod
     }
 }
 
+// Determina si ya se envió el código para mostrar el paso 2 (cambiar contraseña) o el paso 1 (pedir correo).
 $pasoCodigo = !empty($_SESSION['recuperacion_pass']) && is_array($_SESSION['recuperacion_pass']);
 $correoRec = $pasoCodigo ? (string)($_SESSION['recuperacion_pass']['correo'] ?? '') : '';
 $mensajeFlash = flash();
@@ -218,6 +228,7 @@ $mensajeFlash = flash();
         <img class="ilustracion" src="assets/img/libros.svg" alt="" width="300" height="178">
     </aside>
     <main class="auth-form">
+        <!-- Vista del paso 2: ingresar código y nueva contraseña -->
         <?php if ($pasoCodigo): ?>
             <h1>Restablecer contraseña</h1>
             <p class="sub">Ingresa el código enviado a <strong><?= e($correoRec) ?></strong> y define tu nueva contraseña.</p>
@@ -247,6 +258,7 @@ $mensajeFlash = flash();
                     <button type="button" class="ojo" data-objetivo="password" aria-label="Mostrar contraseña" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
                 </div>
 
+                <!-- Indicadores visuales actualizados en tiempo real por registro_password.js -->
                 <ul id="requisitos-password" class="requisitos-pass" aria-label="Requisitos de contraseña">
                     <li id="req-longitud" class="req-item">
                         <span class="req-indicador" aria-hidden="true">○</span>
@@ -277,6 +289,7 @@ $mensajeFlash = flash();
                 <button type="submit">Guardar nueva contraseña</button>
             </form>
 
+            <!-- Formularios secundarios para reenviar el código o cancelar y usar otro correo -->
             <form method="post" novalidate>
                 <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
                 <input type="hidden" name="accion" value="reenviar_recuperacion">
@@ -288,6 +301,7 @@ $mensajeFlash = flash();
                 <input type="hidden" name="accion" value="cancelar_recuperacion">
                 <button type="submit" class="boton-enlace">Usar otro correo</button>
             </form>
+        <!-- Vista del paso 1: solicitar el correo para enviar el código -->
         <?php else: ?>
             <h1>Recuperar contraseña</h1>
             <p class="sub">Ingresa tu correo registrado para recibir un código de verificación.</p>

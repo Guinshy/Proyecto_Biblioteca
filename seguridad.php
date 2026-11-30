@@ -1,11 +1,15 @@
 <?php
+// Exige coincidencia exacta de tipos de datos en las funciones de este archivo.
 declare(strict_types=1);
+// Carga la configuración general del sistema (base de datos, tiempos, correo).
 $config = require __DIR__ . '/config.php';
 
 // ---------- Sesión segura ----------
+// Detecta si la conexión actual usa HTTPS para proteger la cookie de sesión.
 $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
 ini_set('session.use_strict_mode', '1');
 ini_set('session.use_only_cookies', '1');
+// Asigna un nombre propio a la cookie de sesión del sistema.
 session_name('BIBSESSID');
 session_set_cookie_params([
     'lifetime' => 0,
@@ -14,9 +18,11 @@ session_set_cookie_params([
     'httponly' => true,
     'samesite' => 'Lax',
 ]);
+// Inicia o reanuda la sesión del usuario.
 session_start();
 
 // ---------- Cabeceras de seguridad ----------
+// Indican al navegador restricciones para proteger el sitio contra incrustación, scripts y caché.
 header("Content-Security-Policy: default-src 'self'; style-src 'self'; frame-ancestors 'none'; form-action 'self'");
 header('X-Frame-Options: DENY');
 header('X-Content-Type-Options: nosniff');
@@ -24,6 +30,7 @@ header('Referrer-Policy: same-origin');
 header('Cache-Control: no-store');
 
 // ---------- Utilidades ----------
+// Crea y reutiliza una única conexión a la base de datos durante la petición.
 function db(): PDO
 {
     static $pdo = null;
@@ -50,17 +57,20 @@ function db(): PDO
     return $pdo;
 }
 
+// Convierte caracteres especiales en texto seguro para mostrar en HTML sin ejecutar código.
 function e(string $s): string
 {
     return htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+// Envía al usuario a otra página y detiene la ejecución del script actual.
 function redirigir(string $url): never
 {
     header('Location: ' . $url);
     exit;
 }
 
+// Genera o recupera el token secreto que valida que los formularios vienen del sitio.
 function csrf_token(): string
 {
     if (empty($_SESSION['csrf'])) {
@@ -69,6 +79,7 @@ function csrf_token(): string
     return $_SESSION['csrf'];
 }
 
+// Comprueba que el token enviado por el formulario coincida con el guardado en sesión.
 function csrf_valido(): bool
 {
     $enviado = $_POST['csrf'] ?? '';
@@ -77,6 +88,7 @@ function csrf_valido(): bool
         && hash_equals($_SESSION['csrf'], $enviado);
 }
 
+// Convierte la dirección IP del visitante a formato binario para guardarla en la base de datos.
 function ip_binaria(): ?string
 {
     $ip = $_SERVER['REMOTE_ADDR'] ?? '';
@@ -84,6 +96,7 @@ function ip_binaria(): ?string
     return $bin === false ? null : $bin;
 }
 
+// Registra acciones relevantes (accesos, fallos, bloqueos o cambios) en la tabla de bitácora.
 function bitacora(?int $idUsuario, string $evento, ?string $detalle = null): void
 {
     try {
@@ -101,6 +114,7 @@ function bitacora(?int $idUsuario, string $evento, ?string $detalle = null): voi
     }
 }
 
+// Guarda un mensaje temporal para mostrarlo en la siguiente carga y luego lo borra.
 function flash(?string $msg = null): ?string
 {
     if ($msg !== null) {
@@ -112,6 +126,7 @@ function flash(?string $msg = null): ?string
     return $m;
 }
 
+// Obliga a tener sesión activa y cierra la sesión si pasó demasiado tiempo sin actividad.
 function requiere_sesion(): void
 {
     global $config;
@@ -129,6 +144,7 @@ function requiere_sesion(): void
 }
 
 // ---------- Captcha (imagen generada con GD, sin servicios externos) ----------
+// Crea un código de 5 caracteres y lo guarda en sesión junto con la hora de creación.
 function captcha_generar(): string
 {
     // Sin caracteres ambiguos (0/O, 1/I/L)
@@ -141,6 +157,7 @@ function captcha_generar(): string
     return $codigo;
 }
 
+// Revisa si el código ingresado coincide y no ha vencido (máximo 5 minutos); luego lo elimina.
 function captcha_valido(string $entrada): bool
 {
     $dato = $_SESSION['captcha'] ?? null;
@@ -161,6 +178,7 @@ function captcha_aprobado(): bool
     return is_int($t) && time() - $t <= 120;
 }
 
+// Comprueba que el correo tenga longitud válida, formato general y estructura de dirección.
 // Correo con @, dominio y extensión (.com, .mx, .edu.mx, etc.)
 function correo_valido(string $correo): bool
 {
@@ -169,6 +187,7 @@ function correo_valido(string $correo): bool
         && filter_var($correo, FILTER_VALIDATE_EMAIL) !== false;
 }
 
+// Borra los datos de sesión, caduca la cookie en el navegador y destruye la sesión.
 function cerrar_sesion(): void
 {
     $_SESSION = [];
@@ -180,11 +199,13 @@ function cerrar_sesion(): void
 }
 
 // ---------- Códigos de verificación por correo ----------
+// Genera un número aleatorio de 6 dígitos como texto.
 function generar_codigo_verificacion(): string
 {
     return (string)random_int(100000, 999999);
 }
 
+// Envía el código por correo usando SMTP si está configurado, o la función mail() como respaldo.
 function enviar_codigo_correo(string $destinatario, string $asunto, string $codigo, string $proposito): bool
 {
     global $config;
@@ -203,6 +224,7 @@ function enviar_codigo_correo(string $destinatario, string $asunto, string $codi
     $asuntoCodificado = mb_encode_mimeheader($asunto, 'UTF-8');
     $remitenteCodificado = mb_encode_mimeheader($nombreRem, 'UTF-8') . " <{$remitente}>";
 
+    // Ruta principal: conexión directa por socket al servidor SMTP configurado.
     if (!empty($smtp['host'])) {
         $host = (string)$smtp['host'];
         $port = (int)($smtp['port'] ?? 587);
@@ -228,6 +250,7 @@ function enviar_codigo_correo(string $destinatario, string $asunto, string $codi
 
         stream_set_timeout($fp, 15);
 
+        // Lee una respuesta completa del servidor SMTP (incluyendo respuestas de varias líneas).
         $leer = static function () use ($fp): string {
             $resp = '';
             while (($linea = fgets($fp, 515)) !== false) {
@@ -239,6 +262,7 @@ function enviar_codigo_correo(string $destinatario, string $asunto, string $codi
             return $resp;
         };
 
+        // Envía un comando SMTP y verifica que el código de respuesta esté entre los esperados.
         $comando = static function (string $cmd, array $codigosEsperados) use ($fp, $leer): bool {
             fwrite($fp, $cmd . "\r\n");
             $resp = $leer();
@@ -250,6 +274,7 @@ function enviar_codigo_correo(string $destinatario, string $asunto, string $codi
             return true;
         };
 
+        // Espera el saludo inicial del servidor de correo.
         $saludo = $leer();
         if (substr($saludo, 0, 3) !== '220') {
             error_log("SMTP saludo inválido: {$saludo}");
@@ -263,6 +288,7 @@ function enviar_codigo_correo(string $destinatario, string $asunto, string $codi
             return false;
         }
 
+        // Activa cifrado TLS si está configurado y vuelve a presentarse con EHLO.
         if ($sec === 'tls') {
             if (!$comando('STARTTLS', ['220'])) {
                 fclose($fp);
@@ -279,6 +305,7 @@ function enviar_codigo_correo(string $destinatario, string $asunto, string $codi
             }
         }
 
+        // Autentica el usuario y contraseña en el servidor SMTP si se proporcionaron.
         if ($user !== '' || $pass !== '') {
             if (!$comando('AUTH LOGIN', ['334'])) {
                 fclose($fp);
@@ -295,6 +322,7 @@ function enviar_codigo_correo(string $destinatario, string $asunto, string $codi
             }
         }
 
+        // Indica remitente, destinatario y pasa al envío del contenido del mensaje.
         if (!$comando("MAIL FROM:<{$remitente}>", ['250']) || !$comando("RCPT TO:<{$destinatario}>", ['250', '251'])) {
             fclose($fp);
             return false;
@@ -305,6 +333,7 @@ function enviar_codigo_correo(string $destinatario, string $asunto, string $codi
             return false;
         }
 
+        // Duplica puntos al inicio de línea para evitar que el protocolo corte el mensaje antes de tiempo.
         $cuerpoEscapado = preg_replace('/^\./m', '..', $cuerpo) ?? $cuerpo;
         $mensajeSMTP = "Date: " . date('r') . "\r\n"
             . "From: {$remitenteCodificado}\r\n"
@@ -328,6 +357,7 @@ function enviar_codigo_correo(string $destinatario, string $asunto, string $codi
         return true;
     }
 
+    // Respaldo usando la configuración de correo de PHP si no hay host SMTP definido.
     $headers = [
         'MIME-Version: 1.0',
         'Content-Type: text/plain; charset=UTF-8',

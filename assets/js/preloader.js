@@ -1,4 +1,6 @@
+// Aísla las variables de este script para no interferir con otros archivos.
 (function () {
+    // Busca la pantalla de carga en la página; si no existe, detiene el script.
     const preloader = document.getElementById('biblio-preloader');
     if (!preloader) {
         return;
@@ -8,12 +10,14 @@
     const inicioCarga = performance.now();
     let ocultado = false;
 
+    // Cambia el mensaje de estado que ve el usuario mientras espera.
     function actualizarEstado(mensaje) {
         if (textoEstado && mensaje) {
             textoEstado.textContent = mensaje;
         }
     }
 
+    // Desvanece la pantalla de carga y la oculta por completo al terminar la animación.
     function ocultarPreloader() {
         if (ocultado) {
             return;
@@ -49,6 +53,7 @@
         actualizarEstado('Conectando con el servidor...');
     }
 
+    // Actualiza el mensaje en cuanto la estructura básica de la página está lista.
     document.addEventListener('DOMContentLoaded', function () {
         if (!ocultado) {
             actualizarEstado('Cargando recursos visuales...');

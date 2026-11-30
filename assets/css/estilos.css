@@ -1,196 +1,215 @@
-
 /* =====================================================
    SISTEMA DE GESTIÓN BIBLIOTECARIA
    HOJA DE ESTILOS PRINCIPAL
    ===================================================== */
 
 /* VARIABLES */
-
+/* Guardamos aquí los colores principales para reutilizarlos y cambiarlos fácil desde un solo lugar */
 :root {
-    --primario: #176B70;
-    --primario-osc: #10565D;
-    --azul: #245E75;
-    --texto: #192C3D;
-    --suave: #7A8997;
-    --borde: #E1E7EC;
-    --fondo: #F0F3F6;
+    --primario: #176B70;      /* Color verde azulado principal para botones y enlaces */
+    --primario-osc: #10565D;  /* Versión más oscura del color principal al pasar el cursor */
+    --azul: #245E75;          /* Tono azul complementario del sistema */
+    --texto: #192C3D;         /* Color oscuro principal para textos fáciles de leer */
+    --suave: #7A8997;         /* Color gris para textos secundarios o pistas */
+    --borde: #E1E7EC;         /* Color gris claro para bordes suaves */
+    --fondo: #F0F3F6;         /* Color de fondo general de la pantalla */
 
-    --blanco: #FFFFFF;
-    --verde: #32A78C;
+    --blanco: #FFFFFF;        /* Color blanco puro */
+    --verde: #32A78C;         /* Color verde para indicadores de estado positivo */
 }
 
 /* REINICIO GENERAL */
-
-* {
+/* Asegura que el padding y los bordes no aumenten el tamaño total de cada caja */
+*{
     box-sizing: border-box;
 }
 
+/* Oculta por completo cualquier elemento que tenga el atributo "hidden" */
 [hidden] {
     display: none !important;
 }
 
+/* Configura el cuerpo de la página para centrar el contenido y definir la tipografía */
 body {
-    margin: 0;
-    min-height: 100vh;
-    display: grid;
-    place-items: center;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: var(--fondo);
-    color: var(--texto);
+    margin: 0;                                                           /* Quita márgenes por defecto del navegador */
+    min-height: 100vh;                                                   /* Ocupa al menos el 100% de la altura visible */
+    display: grid;                                                       /* Usa cuadrícula para acomodar elementos */
+    place-items: center;                                                 /* Centra el contenido horizontal y verticalmente */
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; /* Usa la fuente limpia del sistema operativo */
+    background: var(--fondo);                                            /* Aplica el color de fondo general */
+    color: var(--texto);                                                 /* Aplica el color de texto principal */
 }
 
+/* Estilo base para todos los enlaces */
 a {
-    color: var(--primario);
-    font-weight: 600;
-    text-decoration: none;
+    color: var(--primario); /* Usa el color principal */
+    font-weight: 600;       /* Letra semi-negrita para que destaque */
+    text-decoration: none;  /* Quita el subrayado por defecto */
 }
 
+/* Subraya el enlace cuando el usuario pasa el cursor por encima */
 a:hover {
     text-decoration: underline;
 }
 
+/* Estilo base para los títulos principales */
 h1 {
-    margin: 0 0 .35rem;
-    font-size: 1.65rem;
-    letter-spacing: -.01em;
+    margin: 0 0 .35rem;    /* Sin margen arriba/lados y un pequeño espacio abajo */
+    font-size: 1.65rem;    /* Tamaño grande para el título */
+    letter-spacing: -.01em; /* Junta ligeramente las letras para un aspecto compacto */
 }
 
 /* =====================================================
    FORMULARIOS GENERALES
    ===================================================== */
 
+/* Etiquetas que describen cada campo de un formulario */
 label {
-    display: block;
-    margin: 1.1rem 0 .35rem;
-    font-weight: 600;
-    font-size: .88rem;
+    display: block;         /* Coloca la etiqueta en su propia línea sobre el campo */
+    margin: 1.1rem 0 .35rem; /* Espacio arriba, cero a los lados y poco espacio abajo */
+    font-weight: 600;       /* Letra semi-negrita */
+    font-size: .88rem;      /* Tamaño ligeramente menor al texto normal */
 }
 
+/* Campos de texto y listas desplegables */
 input,
 select {
-    width: 100%;
-    padding: .72rem .85rem;
-    border: 1px solid var(--borde);
-    border-radius: 9px;
-    font-size: .95rem;
-    font-family: inherit;
-    color: var(--texto);
-    background: #FFFFFF;
-    transition: border-color .2s, box-shadow .2s;
+    width: 100%;                          /* Ocupa todo el ancho disponible */
+    padding: .72rem .85rem;               /* Espacio interno para que el texto no pegue a los bordes */
+    border: 1px solid var(--borde);       /* Borde delgado con el color definido */
+    border-radius: 9px;                   /* Esquinas redondeadas */
+    font-size: .95rem;                    /* Tamaño cómodo para leer al escribir */
+    font-family: inherit;                 /* Mantiene la misma fuente de la página */
+    color: var(--texto);                  /* Color del texto escrito */
+    background: #FFFFFF;                  /* Fondo blanco */
+    transition: border-color .2s, box-shadow .2s; /* Transición suave al enfocar */
 }
 
+/* Resalta el campo cuando el usuario hace clic dentro de él */
 input:focus,
 select:focus {
-    outline: none;
-    border-color: var(--primario);
-    box-shadow: 0 0 0 3px rgba(23,107,112,.10);
+    outline: none;                                /* Quita el contorno azul por defecto del navegador */
+    border-color: var(--primario);                /* Cambia el borde al color principal */
+    box-shadow: 0 0 0 3px rgba(23,107,112,.10);   /* Agrega un resplandor suave alrededor */
 }
 
+/* Textos pequeños de ayuda debajo de un campo */
 small {
-    display: block;
-    margin-top: .35rem;
-    color: var(--suave);
-    font-size: .8rem;
+    display: block;     /* Aparece en su propia línea */
+    margin-top: .35rem; /* Pequeña separación arriba */
+    color: var(--suave);  /* Color gris suave */
+    font-size: .8rem;   /* Tamaño pequeño */
 }
 
+/* Estilo general de los botones */
 button {
-    width: 100%;
-    margin-top: 1.5rem;
-    padding: .82rem;
-    border: 0;
-    border-radius: 9px;
-    background: var(--primario);
-    color: #FFFFFF;
-    font-size: 1rem;
-    font-weight: 600;
-    font-family: inherit;
-    cursor: pointer;
-    transition: background .2s, transform .2s;
+    width: 100%;                          /* Ocupa todo el ancho del contenedor */
+    margin-top: 1.5rem;                   /* Separación respecto a lo que está arriba */
+    padding: .82rem;                      /* Altura cómoda al hacer clic */
+    border: 0;                            /* Sin borde */
+    border-radius: 9px;                   /* Esquinas redondeadas */
+    background: var(--primario);          /* Fondo con el color principal */
+    color: #FFFFFF;                       /* Texto en blanco */
+    font-size: 1rem;                      /* Tamaño de letra legible */
+    font-weight: 600;                     /* Texto semi-negrita */
+    font-family: inherit;                 /* Misma tipografía del sitio */
+    cursor: pointer;                      /* Muestra la manita al pasar el cursor */
+    transition: background .2s, transform .2s; /* Animación suave al interactuar */
 }
 
+/* Oscurece el botón cuando el cursor está encima */
 button:hover {
     background: var(--primario-osc);
 }
 
+/* Baja un píxel el botón al presionarlo para simular clic físico */
 button:active {
     transform: translateY(1px);
 }
 
+/* Muestra un marco visible al navegar con teclado (tabulador) */
 button:focus-visible {
     outline: 3px solid rgba(23,107,112,.3);
     outline-offset: 3px;
 }
 
+/* Apariencia del botón cuando está bloqueado o procesando */
 button:disabled {
-    opacity: .6;
-    cursor: wait;
+    opacity: .6;     /* Se ve semitransparente */
+    cursor: wait;    /* Muestra cursor de espera */
 }
 
 /* =====================================================
    ALERTAS
    ===================================================== */
 
+/* Caja base para mensajes de aviso, error o confirmación */
 .alerta {
-    padding: .75rem .9rem;
-    border-radius: 8px;
-    font-size: .86rem;
-    line-height: 1.5;
-    margin: .65rem 0;
-    border: 1px solid transparent;
+    padding: .75rem .9rem;          /* Espacio interno del mensaje */
+    border-radius: 8px;             /* Esquinas redondeadas */
+    font-size: .86rem;              /* Tamaño de letra cómodo */
+    line-height: 1.5;               /* Espacio entre líneas para facilitar la lectura */
+    margin: .65rem 0;               /* Separación arriba y abajo */
+    border: 1px solid transparent;  /* Reserva espacio de borde */
 }
 
+/* Estilo de alerta cuando ocurre un error */
 .alerta.error {
-    background: #FEF2F2;
-    color: #991B1B;
-    border-color: #FECACA;
+    background: #FEF2F2; /* Fondo rojizo muy claro */
+    color: #991B1B;      /* Texto rojo oscuro */
+    border-color: #FECACA; /* Borde rojo suave */
 }
 
+/* Estilo de alerta cuando una acción sale bien */
 .alerta.ok {
-    background: #ECFDF5;
-    color: #166534;
-    border-color: #BBF7D0;
+    background: #ECFDF5; /* Fondo verdoso muy claro */
+    color: #166534;      /* Texto verde oscuro */
+    border-color: #BBF7D0; /* Borde verde suave */
 }
 
 /* =====================================================
    LOGIN - FONDO
    ===================================================== */
 
+/* Fondo especial para la pantalla de inicio de sesión o registro */
 body.auth {
-    padding: 30px;
+    padding: 30px; /* Margen alrededor de la caja principal */
     background:
         radial-gradient(
             ellipse at 15% 15%,
             #E1EAF0 0,
             transparent 40%
         ),
-        #F0F3F6;
-    color: #192C3D;
+        #F0F3F6; /* Combina un degradado circular suave arriba a la izquierda con el fondo base */
+    color: #192C3D; /* Color de texto oscuro */
 }
 
 /* =====================================================
    LOGIN - CONTENEDOR PRINCIPAL
    ===================================================== */
 
+/* Tarjeta grande dividida en dos columnas (panel informativo y formulario) */
 .auth-caja {
-    width: min(100%, 1060px);
-    min-height: 650px;
-    display: grid;
-    grid-template-columns: 1.05fr .95fr;
-    background: #FFFFFF;
-    border: 1px solid rgba(220,230,235,.9);
-    border-radius: 18px;
-    overflow: hidden;
-    box-shadow: 0 30px 80px rgba(22,43,60,.12);
+    width: min(100%, 1060px);               /* Máximo 1060px de ancho, pero se adapta en pantallas menores */
+    min-height: 650px;                     /* Altura mínima de la tarjeta */
+    display: grid;                         /* Distribuye en columnas */
+    grid-template-columns: 1.05fr .95fr;   /* Columna izquierda un poco más ancha que la derecha */
+    background: #FFFFFF;                   /* Fondo blanco */
+    border: 1px solid rgba(220,230,235,.9); /* Borde sutil */
+    border-radius: 18px;                   /* Esquinas bien redondeadas */
+    overflow: hidden;                      /* Recorta cualquier elemento que sobresalga */
+    box-shadow: 0 30px 80px rgba(22,43,60,.12); /* Sombra profunda para dar elevación */
 }
 
 /* =====================================================
    PANEL IZQUIERDO
    ===================================================== */
 
+/* Columna oscura decorativa con información del sistema */
 .auth-lado {
-    position: relative;
-    isolation: isolate;
-    padding: 42px 46px 30px;
+    position: relative;   /* Permite posicionar elementos decorativos dentro */
+    isolation: isolate;    /* Crea un contexto de capas independiente para el fondo */
+    padding: 42px 46px 30px; /* Espaciado interno */
     background:
         radial-gradient(
             ellipse at 80% 65%,
@@ -202,25 +221,25 @@ body.auth {
             #101E30 0%,
             #132C40 55%,
             #103E4B 100%
-        );
+        ); /* Mezcla un brillo azul-verdoso con un degradado diagonal oscuro */
 
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 20px;
+    display: flex;                  /* Acomoda el contenido en columna */
+    flex-direction: column;         /* Elementos apilados de arriba a abajo */
+    justify-content: space-between; /* Distribuye el espacio entre encabezado, centro y pie */
+    gap: 20px;                      /* Separación mínima entre bloques */
 
-    overflow: hidden;
-    color: #FFFFFF;
+    overflow: hidden; /* Oculta adornos que salgan del panel */
+    color: #FFFFFF;   /* Texto en blanco */
 }
 
 /* Cuadrícula de fondo */
-
+/* Dibuja una rejilla sutil sobre el panel izquierdo */
 .auth-lado::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: 0;
+    content: "";           /* Necesario para que el elemento decorativo exista */
+    position: absolute;    /* Se posiciona respecto al panel izquierdo */
+    inset: 0;              /* Cubre todo el ancho y alto del panel */
+    z-index: -1;           /* Se coloca detrás del contenido principal */
+    border-radius: 0;      /* Sin redondeo propio */
 
     background-image:
         linear-gradient(
@@ -231,27 +250,28 @@ body.auth {
             90deg,
             rgba(120,190,200,.055) 1px,
             transparent 1px
-        );
+        ); /* Crea líneas horizontales y verticales muy tenues */
 
-    background-size: 35px 35px;
-    opacity: .55;
+    background-size: 35px 35px; /* Tamaño de cada cuadro de la rejilla */
+    opacity: .55;               /* Reduce la intensidad de la rejilla */
 }
 
 /* Iluminación decorativa */
-
+/* Agrega un gran círculo decorativo semitransparente al fondo */
 .auth-lado::after {
-    content: "";
-    position: absolute;
-    width: 420px;
-    height: 420px;
-    left: 20%;
-    top: 35%;
-    border: 1px solid rgba(91,201,198,.12);
-    border-radius: 50%;
-    background: transparent;
-    z-index: -1;
+    content: "";                           /* Elemento decorativo vacío */
+    position: absolute;                    /* Posición libre dentro del panel */
+    width: 420px;                          /* Ancho del círculo */
+    height: 420px;                         /* Alto del círculo */
+    left: 20%;                             /* Desplazado desde la izquierda */
+    top: 35%;                              /* Desplazado desde arriba */
+    border: 1px solid rgba(91,201,198,.12); /* Línea circular muy suave */
+    border-radius: 50%;                    /* Convierte el cuadrado en círculo */
+    background: transparent;               /* Sin relleno */
+    z-index: -1;                           /* Detrás del contenido */
 }
 
+/* Mantiene todos los hijos directos del panel por encima de los adornos de fondo */
 .auth-lado > * {
     position: relative;
     z-index: 1;
@@ -261,136 +281,150 @@ body.auth {
    IDENTIDAD Y LOGOTIPO
    ===================================================== */
 
+/* Contenedor del logo y nombre del sistema */
 .marca {
-    display: flex;
-    align-items: center;
-    gap: 13px;
+    display: flex;        /* Coloca icono y texto uno al lado del otro */
+    align-items: center;  /* Centra verticalmente el icono con el texto */
+    gap: 13px;            /* Espacio entre el icono y el nombre */
 }
 
+/* Cuadro que encierra el ícono de la marca */
 .marca-icono {
-    width: 46px;
-    height: 46px;
-    display: grid;
-    place-items: center;
-    border: 1px solid rgba(110,218,207,.35);
-    background: rgba(70,170,165,.12);
-    border-radius: 12px;
-    flex-shrink: 0;
+    width: 46px;                              /* Ancho del cuadro */
+    height: 46px;                             /* Alto del cuadro */
+    display: grid;                            /* Centra el ícono dentro */
+    place-items: center;                      /* Centrado horizontal y vertical */
+    border: 1px solid rgba(110,218,207,.35);  /* Borde luminoso suave */
+    background: rgba(70,170,165,.12);         /* Fondo semitransparente */
+    border-radius: 12px;                      /* Esquinas redondeadas */
+    flex-shrink: 0;                           /* Evita que el cuadro se aplaste si falta espacio */
 }
 
+/* Tamaño y trazo del ícono SVG dentro del logo */
 .marca-icono svg {
     width: 25px;
     height: 25px;
-    fill: none;
-    stroke: #73D8CC;
-    stroke-width: 1.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+    fill: none;               /* Sin relleno interior */
+    stroke: #73D8CC;          /* Color del trazo */
+    stroke-width: 1.5;        /* Grosor de la línea */
+    stroke-linecap: round;    /* Puntas de línea redondeadas */
+    stroke-linejoin: round;   /* Esquinas de línea redondeadas */
 }
 
+/* Nombre principal de la marca */
 .marca strong {
-    display: block;
-    font-size: 1.05rem;
-    letter-spacing: 1.5px;
-    font-weight: 700;
-    color: #FFFFFF;
+    display: block;        /* En su propia línea */
+    font-size: 1.05rem;    /* Tamaño del nombre */
+    letter-spacing: 1.5px; /* Separa las letras para darle estilo */
+    font-weight: 700;      /* Negrita */
+    color: #FFFFFF;        /* Blanco */
 }
 
+/* Subtítulo o lema debajo del nombre de la marca */
 .marca span {
-    display: block;
-    margin-top: 4px;
-    color: #8EAAB9;
-    font-size: .62rem;
-    letter-spacing: 2px;
+    display: block;        /* En su propia línea */
+    margin-top: 4px;       /* Pequeña separación bajo el nombre */
+    color: #8EAAB9;        /* Color gris azulado suave */
+    font-size: .62rem;     /* Tamaño pequeño */
+    letter-spacing: 2px;   /* Letras separadas */
 }
 
 /* =====================================================
    TEXTO DEL PANEL
    ===================================================== */
 
+/* Bloque de título y descripción dentro del panel izquierdo */
 .texto-lado {
-    max-width: 390px;
-    margin-top: 45px;
+    max-width: 390px; /* Limita el ancho para que el texto no se haga demasiado largo */
+    margin-top: 45px; /* Separación superior */
 }
 
+/* Pequeña etiqueta superior en mayúsculas o estilo técnico */
 .etiqueta-tecnica {
-    display: inline-block;
-    color: #72D5CB;
-    font-size: .69rem;
-    font-weight: 700;
-    letter-spacing: 2.2px;
-    margin-bottom: 20px;
+    display: inline-block; /* Se ajusta al ancho de su texto */
+    color: #72D5CB;        /* Color turquesa claro */
+    font-size: .69rem;     /* Tamaño pequeño */
+    font-weight: 700;      /* Negrita */
+    letter-spacing: 2.2px; /* Letras espaciadas */
+    margin-bottom: 20px;   /* Espacio debajo de la etiqueta */
 }
 
+/* Título grande del panel izquierdo */
 .auth-lado h2 {
-    font-size: clamp(2rem, 3.2vw, 2.8rem);
-    font-weight: 650;
-    line-height: 1.16;
-    letter-spacing: -1.5px;
-    margin: 0 0 18px;
-    color: #FFFFFF;
+    font-size: clamp(2rem, 3.2vw, 2.8rem); /* Tamaño adaptable según el ancho de la pantalla */
+    font-weight: 650;                     /* Peso entre normal y negrita */
+    line-height: 1.16;                    /* Altura de línea compacta para títulos grandes */
+    letter-spacing: -1.5px;               /* Junta un poco las letras */
+    margin: 0 0 18px;                     /* Sin margen arriba/lados, espacio abajo */
+    color: #FFFFFF;                       /* Texto blanco */
 }
 
+/* Párrafo descriptivo del panel izquierdo */
 .auth-lado p {
-    max-width: 350px;
-    color: #A9BBC8;
-    font-size: .92rem;
-    line-height: 1.85;
-    margin: 0;
+    max-width: 350px; /* Limita el ancho de lectura */
+    color: #A9BBC8;   /* Gris claro suave */
+    font-size: .92rem;  /* Tamaño de lectura cómodo */
+    line-height: 1.85;  /* Buen espacio entre líneas */
+    margin: 0;          /* Sin márgenes extras */
 }
 
 /* =====================================================
    GRÁFICO TECNOLÓGICO
    ===================================================== */
 
+/* Contenedor de la ilustración decorativa central */
 .grafico-tecnologico {
-    position: relative;
-    height: 185px;
-    width: 100%;
-    display: grid;
+    position: relative; /* Permite ubicar anillos, puntos y líneas dentro */
+    height: 185px;      /* Altura del área gráfica */
+    width: 100%;        /* Ancho completo */
+    display: grid;      /* Centra el elemento principal */
     place-items: center;
-    margin: 5px 0;
+    margin: 5px 0;      /* Pequeño margen vertical */
 }
 
+/* Estilo base para los círculos concéntricos decorativos */
 .anillo {
-    position: absolute;
-    border: 1px solid rgba(94,211,199,.23);
-    border-radius: 50%;
+    position: absolute;                    /* Flotan centrados dentro del gráfico */
+    border: 1px solid rgba(94,211,199,.23); /* Borde circular tenue */
+    border-radius: 50%;                    /* Forma circular */
 }
 
+/* Primer anillo más pequeño */
 .anillo-uno {
     width: 145px;
     height: 145px;
-    box-shadow: 0 0 35px rgba(64,190,184,.08);
+    box-shadow: 0 0 35px rgba(64,190,184,.08); /* Brillo suave */
 }
 
+/* Segundo anillo más grande y punteado */
 .anillo-dos {
     width: 205px;
     height: 205px;
-    border-style: dashed;
-    opacity: .55;
+    border-style: dashed; /* Línea discontinua */
+    opacity: .55;         /* Más tenue */
 }
 
 /* Centro del gráfico */
-
+/* Cuadro girado en el centro del gráfico */
 .nucleo {
     width: 82px;
     height: 82px;
     display: grid;
     place-items: center;
-    border-radius: 24px;
+    border-radius: 24px; /* Esquinas muy redondeadas */
 
     background: linear-gradient(
         145deg,
         #205568,
         #183B50
-    );
+    ); /* Degradado azul-verdoso */
 
-    border: 1px solid rgba(114,216,204,.6);
-    box-shadow: 0 0 40px rgba(53,190,177,.22);
-    transform: rotate(-8deg);
+    border: 1px solid rgba(114,216,204,.6); /* Borde brillante */
+    box-shadow: 0 0 40px rgba(53,190,177,.22); /* Resplandor alrededor */
+    transform: rotate(-8deg); /* Gira ligeramente el cuadro hacia la izquierda */
 }
 
+/* Ícono dentro del núcleo; se gira en sentido contrario para que quede derecho */
 .nucleo svg {
     width: 37px;
     height: 37px;
@@ -399,37 +433,40 @@ body.auth {
     stroke-width: 1.4;
     stroke-linecap: round;
     stroke-linejoin: round;
-    transform: rotate(8deg);
+    transform: rotate(8deg); /* Compensa la rotación del padre */
 }
 
 /* Puntos de conexión */
-
+/* Pequeños puntos luminosos alrededor del gráfico */
 .nodo {
     position: absolute;
     width: 9px;
     height: 9px;
     border-radius: 50%;
     background: #73DDD0;
-    box-shadow: 0 0 13px #73DDD0;
+    box-shadow: 0 0 13px #73DDD0; /* Efecto de luz */
 }
 
+/* Ubicación del primer punto */
 .nodo-uno {
     top: 23px;
     left: 50%;
 }
 
+/* Ubicación del segundo punto */
 .nodo-dos {
     bottom: 29px;
     left: 26%;
 }
 
+/* Ubicación del tercer punto */
 .nodo-tres {
     right: 23%;
     top: 52%;
 }
 
 /* Líneas */
-
+/* Pequeñas líneas decorativas que conectan visualmente el gráfico */
 .linea {
     position: absolute;
     width: 45px;
@@ -437,12 +474,14 @@ body.auth {
     background: rgba(115,221,208,.45);
 }
 
+/* Primera línea inclinada */
 .linea-uno {
     top: 45px;
     right: 27%;
     transform: rotate(45deg);
 }
 
+/* Segunda línea inclinada */
 .linea-dos {
     bottom: 46px;
     left: 30%;
@@ -453,39 +492,42 @@ body.auth {
    PIE DEL PANEL IZQUIERDO
    ===================================================== */
 
+/* Barra inferior del panel izquierdo */
 .lado-pie {
-    display: flex;
-    justify-content: space-between;
-    gap: 10px;
-    padding-top: 20px;
-    border-top: 1px solid rgba(255,255,255,.12);
-    color: #849EAE;
-    font-size: .62rem;
-    letter-spacing: 1.2px;
+    display: flex;                   /* Coloca elementos en fila */
+    justify-content: space-between;  /* Separa los elementos hacia los extremos */
+    gap: 10px;                       /* Espacio mínimo entre ellos */
+    padding-top: 20px;               /* Espacio arriba de la línea divisoria */
+    border-top: 1px solid rgba(255,255,255,.12); /* Línea fina superior */
+    color: #849EAE;                  /* Texto gris azulado */
+    font-size: .62rem;               /* Letra pequeña */
+    letter-spacing: 1.2px;           /* Espaciado entre letras */
 }
 
 /* =====================================================
    PANEL DERECHO - FORMULARIO
    ===================================================== */
 
+/* Columna blanca donde se muestra el formulario */
 .auth-form {
-    padding: 55px 62px 35px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    background: #FFFFFF;
+    padding: 55px 62px 35px; /* Espaciado interno amplio */
+    display: flex;           /* Organiza los bloques en columna */
+    flex-direction: column;  /* De arriba hacia abajo */
+    justify-content: center; /* Centra verticalmente el contenido */
+    background: #FFFFFF;     /* Fondo blanco */
 }
 
 /* Encabezado superior */
-
+/* Fila superior dentro del formulario */
 .form-superior {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    margin-bottom: 65px;
+    margin-bottom: 65px; /* Amplia separación antes del título */
 }
 
+/* Etiqueta pequeña de sección en la parte superior del formulario */
 .etiqueta-form {
     font-size: .68rem;
     letter-spacing: 1.8px;
@@ -494,7 +536,7 @@ body.auth {
 }
 
 /* Indicador de seguridad */
-
+/* Muestra el estado de seguridad con un punto de color */
 .estado-seguridad {
     display: flex;
     align-items: center;
@@ -503,12 +545,13 @@ body.auth {
     font-size: .72rem;
 }
 
+/* Punto luminoso verde junto al texto de seguridad */
 .estado-seguridad span {
     width: 7px;
     height: 7px;
     background: #32A78C;
     border-radius: 50%;
-    box-shadow: 0 0 0 4px rgba(50,167,140,.10);
+    box-shadow: 0 0 0 4px rgba(50,167,140,.10); /* Halo suave alrededor del punto */
     flex-shrink: 0;
 }
 
@@ -516,6 +559,7 @@ body.auth {
    TÍTULO DEL FORMULARIO
    ===================================================== */
 
+/* Título principal del formulario */
 .form-titulo h1 {
     font-size: 2.05rem;
     font-weight: 700;
@@ -524,6 +568,7 @@ body.auth {
     margin: 0 0 10px;
 }
 
+/* Subtítulo o instrucción debajo del título del formulario */
 .form-titulo p {
     color: #87949F;
     font-size: .9rem;
@@ -535,6 +580,7 @@ body.auth {
    CAMPOS DE ENTRADA
    ===================================================== */
 
+/* Etiquetas específicas dentro del formulario de acceso */
 .auth-form label {
     color: #344A5B;
     font-size: .83rem;
@@ -542,14 +588,16 @@ body.auth {
     margin: 19px 0 9px;
 }
 
+/* Contenedor relativo para colocar íconos dentro o al lado del campo */
 .auth-form .campo {
     position: relative;
 }
 
+/* Caja de texto dentro del formulario de acceso */
 .auth-form .campo input {
     width: 100%;
     height: 51px;
-    padding: 0 45px;
+    padding: 0 45px; /* Deja espacio a la izquierda y derecha para íconos o botones */
     border: 1px solid #DCE4E9;
     border-radius: 9px;
     background: #F9FBFC;
@@ -559,10 +607,12 @@ body.auth {
     transition: all .2s ease;
 }
 
+/* Color del texto de ejemplo (placeholder) dentro del campo */
 .auth-form .campo input::placeholder {
     color: #AAB5BD;
 }
 
+/* Resalta el campo al recibir enfoque */
 .auth-form .campo input:focus {
     outline: none;
     background: #FFFFFF;
@@ -571,23 +621,24 @@ body.auth {
 }
 
 /* Iconos */
-
+/* Ícono decorativo ubicado dentro del lado izquierdo del campo */
 .campo .icono {
     position: absolute;
     left: 15px;
     top: 50%;
     width: 19px;
     height: 19px;
-    transform: translateY(-50%);
+    transform: translateY(-50%); /* Centra verticalmente respecto al campo */
     fill: none;
     stroke: #8A9AA5;
     stroke-width: 1.8;
     stroke-linecap: round;
     stroke-linejoin: round;
-    pointer-events: none;
+    pointer-events: none; /* Evita que el ícono bloquee clics sobre el campo */
     transition: stroke .2s;
 }
 
+/* Cambia el color del ícono cuando el usuario escribe o enfoca dentro del campo */
 .campo:focus-within .icono {
     stroke: #328A84;
 }
@@ -596,6 +647,7 @@ body.auth {
    BOTÓN MOSTRAR / OCULTAR CONTRASEÑA
    ===================================================== */
 
+/* Botón en forma de ojo situado a la derecha del campo de contraseña */
 button.ojo {
     position: absolute;
     right: 6px;
@@ -606,18 +658,20 @@ button.ojo {
     place-items: center;
     margin: 0;
     padding: 0;
-    transform: translateY(-50%);
+    transform: translateY(-50%); /* Centra verticalmente dentro del campo */
     border-radius: 7px;
     background: transparent;
     box-shadow: none;
 }
 
+/* Fondo suave al pasar el cursor sobre el botón del ojo */
 button.ojo:hover {
     background: #EDF3F4;
-    transform: translateY(-50%);
+    transform: translateY(-50%); /* Mantiene el centrado vertical */
     box-shadow: none;
 }
 
+/* Ícono dentro del botón del ojo */
 button.ojo svg {
     width: 19px;
     height: 19px;
@@ -628,6 +682,7 @@ button.ojo svg {
     stroke-linejoin: round;
 }
 
+/* Resalta el ícono cuando la contraseña está visible (clase "activo") */
 button.ojo.activo svg {
     stroke: #328A84;
 }
@@ -636,6 +691,7 @@ button.ojo.activo svg {
    BOTÓN PRINCIPAL
    ===================================================== */
 
+/* Botón principal de envío dentro del formulario */
 .auth-form form > button[type="submit"] {
     width: 100%;
     min-height: 52px;
@@ -651,7 +707,7 @@ button.ojo.activo svg {
         110deg,
         #176B70,
         #245D72
-    );
+    ); /* Degradado entre el color primario y azul */
 
     color: #FFFFFF;
     font-size: .91rem;
@@ -660,22 +716,25 @@ button.ojo.activo svg {
     transition: all .2s ease;
 }
 
+/* Ícono o flecha dentro del botón de envío */
 .auth-form form > button[type="submit"] span {
     font-size: 1.2rem;
     transition: transform .2s ease;
 }
 
+/* Efecto al pasar el cursor sobre el botón principal */
 .auth-form form > button[type="submit"]:hover {
     background: linear-gradient(
         110deg,
         #12595E,
         #194B61
-    );
+    ); /* Degradado más oscuro */
 
     box-shadow: 0 10px 22px rgba(23,107,112,.25);
-    transform: translateY(-2px);
+    transform: translateY(-2px); /* Levanta ligeramente el botón */
 }
 
+/* Desplaza un poco a la derecha la flecha o ícono interno al pasar el cursor */
 .auth-form form > button[type="submit"]:hover span {
     transform: translateX(4px);
 }
@@ -684,6 +743,7 @@ button.ojo.activo svg {
    ENLACE DE REGISTRO
    ===================================================== */
 
+/* Texto inferior que invita a registrarse o cambiar de vista */
 .pie {
     margin: 26px 0 0;
     color: #82919C;
@@ -691,11 +751,13 @@ button.ojo.activo svg {
     text-align: center;
 }
 
+/* Enlace destacado dentro del texto inferior */
 .pie a {
     color: #18777A;
     font-weight: 700;
 }
 
+/* Color del enlace al pasar el cursor */
 .pie a:hover {
     color: #10565D;
 }
@@ -704,6 +766,7 @@ button.ojo.activo svg {
    PIE DEL FORMULARIO
    ===================================================== */
 
+/* Línea inferior con notas o datos legales del formulario */
 .form-pie {
     display: flex;
     justify-content: space-between;
@@ -719,19 +782,21 @@ button.ojo.activo svg {
    VENTANA CAPTCHA
    ===================================================== */
 
+/* Fondo oscuro y desenfocado que cubre toda la pantalla al abrir la ventana emergente */
 .modal-fondo {
     position: fixed;
     inset: 0;
     background: rgba(10,20,35,.72);
-    backdrop-filter: blur(5px);
-    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);         /* Desenfoca lo que está detrás en navegadores compatibles */
+    -webkit-backdrop-filter: blur(5px); /* Mismo desenfoque para Safari */
     display: grid;
     place-items: center;
-    z-index: 100;
+    z-index: 100;                        /* Se coloca encima del contenido normal */
 }
 
+/* Caja blanca de la ventana emergente (modal) */
 .modal {
-    width: min(100% - 2rem, 370px);
+    width: min(100% - 2rem, 370px); /* Ancho adaptable con margen lateral en pantallas chicas */
     background: #FFFFFF;
     padding: 28px;
     border: 1px solid #E5EAED;
@@ -740,6 +805,7 @@ button.ojo.activo svg {
     text-align: center;
 }
 
+/* Título dentro de la ventana emergente */
 .modal h2 {
     margin: 0 0 8px;
     color: #192C3D;
@@ -747,6 +813,7 @@ button.ojo.activo svg {
     font-weight: 700;
 }
 
+/* Descripción dentro de la ventana emergente */
 .modal p {
     margin: 0 0 18px;
     font-size: .9rem;
@@ -754,6 +821,7 @@ button.ojo.activo svg {
     line-height: 1.6;
 }
 
+/* Imagen del captcha dentro de la ventana emergente */
 .modal img {
     max-width: 100%;
     height: auto;
@@ -761,37 +829,44 @@ button.ojo.activo svg {
     border-radius: 9px;
 }
 
+/* Campo donde el usuario escribe el texto del captcha */
 .modal input {
     margin-top: 14px;
-    text-align: center;
-    letter-spacing: .25em;
-    text-transform: uppercase;
+    text-align: center;       /* Centra el código escrito */
+    letter-spacing: .25em;    /* Separa las letras para distinguirlas mejor */
+    text-transform: uppercase;  /* Muestra lo escrito en mayúsculas */
     border-radius: 8px;
 }
 
+/* Separación del mensaje de alerta dentro del modal */
 .modal .alerta {
     margin: 12px 0 0;
 }
 
+/* Fila para colocar botones lado a lado dentro del modal */
 .modal-botones {
     display: flex;
     gap: 10px;
 }
 
+/* Ajusta el margen superior de los botones dentro de la fila del modal */
 .modal-botones button {
     margin-top: 20px;
 }
 
+/* Botón gris secundario (por ejemplo, cancelar o cerrar) */
 button.secundario {
     background: #E9EEF1;
     color: #344A5B;
     box-shadow: none;
 }
 
+/* Oscurece ligeramente el botón secundario al pasar el cursor */
 button.secundario:hover {
     background: #DDE5E9;
 }
 
+/* Botón que luce como un enlace de texto */
 button.boton-enlace {
     width: auto;
     margin: .4rem 0 0;
@@ -803,6 +878,7 @@ button.boton-enlace {
     font-weight: 600;
 }
 
+/* Subraya el botón tipo enlace al pasar el cursor */
 button.boton-enlace:hover {
     background: none;
     box-shadow: none;
@@ -814,6 +890,7 @@ button.boton-enlace:hover {
    TARJETAS GENERALES
    ===================================================== */
 
+/* Tarjeta sencilla centrada para pantallas o formularios compactos */
 .tarjeta {
     width: min(100% - 2rem, 420px);
     background: #FFFFFF;
@@ -827,20 +904,25 @@ button.boton-enlace:hover {
    RESPONSIVE - TABLETAS
    ===================================================== */
 
+/* Ajustes cuando la pantalla mide 850px o menos */
 @media (max-width: 850px) {
 
+    /* Ajusta la proporción de las dos columnas */
     .auth-caja {
         grid-template-columns: .9fr 1.1fr;
     }
 
+    /* Reduce un poco los márgenes internos del panel izquierdo */
     .auth-lado {
         padding: 35px 28px;
     }
 
+    /* Reduce un poco los márgenes internos del formulario */
     .auth-form {
         padding: 45px 35px;
     }
 
+    /* Reduce el espacio inferior del encabezado del formulario */
     .form-superior {
         margin-bottom: 45px;
     }
@@ -851,12 +933,15 @@ button.boton-enlace:hover {
    RESPONSIVE - MÓVILES
    ===================================================== */
 
+/* Ajustes cuando la pantalla mide 650px o menos (teléfonos) */
 @media (max-width: 650px) {
 
+    /* Reduce el margen exterior de la página */
     body.auth {
         padding: 18px 12px;
     }
 
+    /* Convierte la tarjeta de dos columnas en una sola columna vertical */
     .auth-caja {
         width: 100%;
         max-width: 440px;
@@ -864,29 +949,35 @@ button.boton-enlace:hover {
         min-height: auto;
     }
 
+    /* Hace más compacta la franja superior oscura */
     .auth-lado {
         min-height: 175px;
         padding: 25px;
     }
 
+    /* Oculta elementos decorativos largos en celulares para ahorrar espacio */
     .texto-lado,
     .grafico-tecnologico,
     .lado-pie {
         display: none;
     }
 
+    /* Ajusta el espacio interno del formulario en pantallas pequeñas */
     .auth-form {
         padding: 35px 27px 28px;
     }
 
+    /* Ajusta el espacio debajo de la barra superior del formulario */
     .form-superior {
         margin-bottom: 38px;
     }
 
+    /* Reduce ligeramente el tamaño del título principal */
     .form-titulo h1 {
         font-size: 1.8rem;
     }
 
+    /* Ajusta el margen superior del pie del formulario */
     .form-pie {
         margin-top: 28px;
     }
@@ -897,21 +988,26 @@ button.boton-enlace:hover {
    RESPONSIVE - PANTALLAS PEQUEÑAS
    ===================================================== */
 
+/* Ajustes extra para pantallas muy angostas (360px o menos) */
 @media (max-width: 360px) {
 
+    /* Reduce aún más los bordes internos del formulario */
     .auth-form {
         padding: 28px 20px;
     }
 
+    /* Permite que los elementos superiores bajen de línea si no caben */
     .form-superior {
         flex-wrap: wrap;
         margin-bottom: 30px;
     }
 
+    /* Permite que el pie del formulario se acomode en varias líneas si es necesario */
     .form-pie {
         flex-wrap: wrap;
     }
 
+    /* Reduce ligeramente el tamaño del nombre de la marca */
     .marca strong {
         font-size: .95rem;
     }
@@ -920,37 +1016,42 @@ button.boton-enlace:hover {
 
 
 /* === Preloader temático de biblioteca en login === */
+/* Pantalla de carga inicial que cubre toda la ventana mientras prepara la vista */
 .biblio-preloader {
     position: fixed;
     inset: 0;
-    z-index: 9999;
+    z-index: 9999; /* Encima de casi cualquier otro elemento */
     display: flex;
     align-items: center;
     justify-content: center;
     background: #0f172a;
     color: #f8fafc;
-    transition: opacity 0.38s ease, visibility 0.38s ease;
+    transition: opacity 0.38s ease, visibility 0.38s ease; /* Desvanecimiento suave al ocultar */
 }
 
+/* Estado que oculta progresivamente la pantalla de carga */
 .biblio-preloader.is-oculto {
     opacity: 0;
     visibility: hidden;
-    pointer-events: none;
+    pointer-events: none; /* Evita que bloquee clics mientras se desvanece */
 }
 
+/* Caja centrada con la animación y los mensajes de carga */
 .biblio-preloader-contenido {
     text-align: center;
     padding: 1.5rem;
 }
 
+/* Contenedor de la animación del libro */
 .libro-animado {
     position: relative;
     width: 78px;
     height: 54px;
     margin: 0 auto 1rem;
-    perspective: 240px;
+    perspective: 240px; /* Da profundidad visual al giro de las páginas */
 }
 
+/* Cubierta o marco exterior del libro animado */
 .libro-tapa {
     position: absolute;
     inset: 0;
@@ -959,6 +1060,7 @@ button.boton-enlace:hover {
     background: rgba(56, 189, 248, 0.12);
 }
 
+/* Estilo base para cada hoja que gira dentro del libro */
 .libro-pagina {
     position: absolute;
     top: 4px;
@@ -966,25 +1068,29 @@ button.boton-enlace:hover {
     width: calc(50% - 5px);
     background: #f8fafc;
     border-radius: 2px;
-    transform-origin: left center;
-    animation: pasarPagina 1.4s infinite ease-in-out;
+    transform-origin: left center; /* Gira tomando el lomo izquierdo como eje */
+    animation: pasarPagina 1.4s infinite ease-in-out; /* Repite el movimiento de pasar hoja */
 }
 
+/* Primera hoja sin retraso inicial */
 .libro-pagina.pagina-1 {
     left: 50%;
     animation-delay: 0s;
 }
 
+/* Segunda hoja con pequeño retraso para crear efecto en cascada */
 .libro-pagina.pagina-2 {
     left: 50%;
     animation-delay: 0.25s;
 }
 
+/* Tercera hoja con mayor retraso para completar el efecto de hojas pasando */
 .libro-pagina.pagina-3 {
     left: 50%;
     animation-delay: 0.5s;
 }
 
+/* Secuencia de movimiento que simula una hoja abriéndose y cerrándose */
 @keyframes pasarPagina {
     0% {
         transform: rotateY(0deg);
@@ -1000,6 +1106,7 @@ button.boton-enlace:hover {
     }
 }
 
+/* Título principal dentro de la pantalla de carga */
 .biblio-preloader-titulo {
     margin: 0 0 0.25rem;
     font-weight: 700;
@@ -1007,6 +1114,7 @@ button.boton-enlace:hover {
     font-size: 0.95rem;
 }
 
+/* Mensaje secundario debajo del título de carga */
 .biblio-preloader-texto {
     margin: 0;
     font-size: 0.875rem;
@@ -1014,6 +1122,7 @@ button.boton-enlace:hover {
 }
 
 /* === Requisitos de contraseña y coincidencia en registro === */
+/* Lista que muestra las reglas que debe cumplir la contraseña */
 .requisitos-pass {
     list-style: none;
     margin: 0.45rem 0 0.85rem;
@@ -1023,45 +1132,52 @@ button.boton-enlace:hover {
     font-size: 0.85rem;
 }
 
+/* Cada regla individual de la contraseña */
 .req-item {
     display: flex;
     align-items: center;
     gap: 0.45rem;
-    color: #64748b;
+    color: #64748b; /* Gris mientras aún no se cumple */
     margin: 0.2rem 0;
     transition: color 0.2s ease;
 }
 
+/* Apariencia de la regla cuando ya se cumple */
 .req-item.cumplido {
-    color: #15803d;
+    color: #15803d; /* Verde que indica cumplimiento */
     font-weight: 600;
 }
 
+/* Espacio para el símbolo o marca de verificación de cada regla */
 .req-indicador {
     font-weight: 700;
     width: 1rem;
     text-align: center;
 }
 
+/* Mensaje que indica si ambas contraseñas coinciden */
 .estado-coincidencia {
     margin: 0.35rem 0 0.75rem;
     font-size: 0.85rem;
     font-weight: 600;
 }
 
+/* Color verde cuando las dos contraseñas son iguales */
 .estado-coincidencia.coincide {
     color: #15803d;
 }
 
+/* Color rojo cuando las contraseñas no coinciden */
 .estado-coincidencia.no-coincide {
     color: #b91c1c;
 }
 
 /* === Ajuste para select dentro de .campo (evita encimar el icono) === */
+/* Mantiene la misma apariencia y espacio lateral en listas desplegables dentro de .campo */
 .auth-form .campo select {
     width: 100%;
     height: 51px;
-    padding: 0 45px;
+    padding: 0 45px; /* Evita que el texto tape el ícono del lado izquierdo */
     border: 1px solid #DCE4E9;
     border-radius: 9px;
     background: #F9FBFC;
@@ -1071,6 +1187,7 @@ button.boton-enlace:hover {
     transition: all .2s ease;
 }
 
+/* Resalta la lista desplegable cuando está enfocada */
 .auth-form .campo select:focus {
     outline: none;
     background: #FFFFFF;
