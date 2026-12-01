@@ -10,6 +10,7 @@ if (!empty($_SESSION['id_usuario'])) {
     redirigir('panel.php');
 }
 
+// Prepara las variables iniciales para errores, correo escrito y mensajes de aviso.
 $error = null;
 $correo = '';
 // Recupera mensajes guardados entre páginas (por ejemplo, tras cerrar sesión o registrarse).
@@ -20,15 +21,18 @@ const MSG_FALLO = 'Credenciales incorrectas o cuenta bloqueada temporalmente.';
 
 // Procesa el envío del formulario de inicio de sesión.
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // Verifica que la petición venga del formulario legítimo de la página.
     if (!csrf_valido()) {
         http_response_code(400);
         $error = 'Solicitud inválida. Recarga la página e inténtalo de nuevo.';
     } elseif (!captcha_aprobado()) {
         // El captcha se revisa antes de tocar la cuenta.
         $correo = strtolower(trim((string)($_POST['correo'] ?? '')));
+        // Registra en la bitácora que se intentó entrar sin aprobar el captcha.
         bitacora(null, 'CAPTCHA_OMITIDO', 'login');
         $error = 'Debes resolver el captcha para iniciar sesión.';
     } else {
+        // Limpia y normaliza el correo, toma la contraseña y lee los límites configurados.
         $correo = strtolower(trim((string)($_POST['correo'] ?? '')));
         $pass = (string)($_POST['password'] ?? '');
         $maxIntentos = (int)$config['max_intentos'];
@@ -60,8 +64,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ['cost' => 12]
                 );
 
+            // Comprueba si la contraseña ingresada coincide con el hash guardado.
             $passOk = password_verify($pass,$hashAComparar);
 
+            // Si la cuenta existe y sigue dentro de su tiempo de bloqueo, rechaza el acceso.
             if ($u && (int)$u['bloqueado'] === 1) {
 
                 bitacora(
@@ -72,6 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $error = MSG_FALLO;
 
+            // Si el usuario existe, la contraseña coincide y la cuenta está activa, inicia sesión.
             } elseif ($u && $passOk && (int)$u['activo'] === 1) {
 
                 // Reiniciar intentos y registrar acceso exitoso.
@@ -114,14 +121,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 // Limpia el token CSRF usado en este envío.
                 unset($_SESSION['csrf']);
 
+                // Registra el inicio de sesión exitoso y redirige al panel principal.
                 bitacora((int)$u['id_usuario'], 'LOGIN_OK');
 
                 redirigir('panel.php');
 
             } else {
 
+                // Si el correo pertenece a un usuario registrado pero no se pudo completar el acceso.
                 if ($u) {
 
+                    // Si la cuenta está desactivada, solo registra el evento sin sumar intentos.
                     if ((int)$u['activo'] === 0) {
 
                         bitacora(
@@ -157,6 +167,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 "{$minBloqueo} minutos"
                             );
 
+                        // Si aún no llega al límite, guarda el nuevo número de intentos fallidos.
                         } else {
 
                             db()->prepare(
@@ -177,6 +188,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         }
                     }
 
+                // Si el correo no existe en la tabla de usuarios, registra el intento fallido.
                 } else {
 
                     bitacora(
@@ -186,6 +198,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     );
                 }
 
+                // Asigna el mensaje general para no revelar el motivo exacto del fallo.
                 $error = MSG_FALLO;
             }
 
@@ -205,6 +218,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <title>Iniciar sesión | Biblioteca</title>
 
+    <!-- Ícono de pestaña y hoja de estilos principal de la aplicación. -->
     <link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
     <link rel="stylesheet" href="assets/css/estilos.css">
 </head>
@@ -225,11 +239,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 </div>
 
+<!-- Contenedor principal dividido en panel informativo y formulario de acceso. -->
 <div class="auth-caja">
 
     <!-- PANEL DE IDENTIDAD TECNOLÓGICA -->
     <aside class="auth-lado">
 
+        <!-- Logotipo y nombre del sistema. -->
         <div class="marca">
 
             <div class="marca-icono">
@@ -246,6 +262,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         </div>
 
+        <!-- Mensaje de presentación de la plataforma. -->
         <div class="texto-lado">
 
             <span class="etiqueta-tecnica">
@@ -287,6 +304,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         </div>
 
+        <!-- Pie decorativo del panel izquierdo. -->
         <div class="lado-pie">
             <span>ACCESO INSTITUCIONAL</span>
             <span>PLATAFORMA · 01</span>
@@ -297,6 +315,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <!-- FORMULARIO DE ACCESO -->
     <main class="auth-form">
 
+        <!-- Encabezado superior del área del formulario. -->
         <div class="form-superior">
 
             <span class="etiqueta-form">
@@ -306,6 +325,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         </div>
 
+        <!-- Título y subtítulo del formulario de ingreso. -->
         <div class="form-titulo">
 
             <h1>Iniciar sesión</h1>
@@ -339,6 +359,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 value="<?= e(csrf_token()) ?>"
             >
 
+            <!-- Campo para ingresar el correo electrónico del usuario. -->
             <label for="correo">Correo electrónico</label>
 
             <div class="campo">
@@ -363,6 +384,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             </div>
 
+            <!-- Campo para ingresar la contraseña y botón para alternar su visibilidad. -->
             <label for="password">Contraseña</label>
 
             <div class="campo con-ojo">
@@ -398,6 +420,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             </div>
 
+            <!-- Botón principal para iniciar el proceso de acceso. -->
             <button type="submit">
                 Acceder a la plataforma
                 <span aria-hidden="true">→</span>
@@ -405,6 +428,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         </form>
 
+        <!-- Enlaces hacia registro y recuperación de contraseña. -->
         <p class="pie">
             ¿No tienes cuenta?
             <a href="registro.php">Crear una cuenta</a>
@@ -413,6 +437,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <a href="recuperar.php">¿Olvidaste tu contraseña?</a>
         </p>
 
+        <!-- Pie inferior del formulario. -->
         <div class="form-pie">
             <span>© Sistema de Gestión Bibliotecaria</span>
             <span>Acceso protegido</span>

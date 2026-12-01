@@ -9,6 +9,7 @@ if (!empty($_SESSION['id_usuario'])) {
     redirigir('panel.php');
 }
 
+// Prepara listas vacías, campos iniciales y el límite de intentos para el código de verificación.
 $errores = [];
 $nombre = '';
 $correo = '';
@@ -17,10 +18,12 @@ $maxIntentosCodigo = (int)($config['correo']['max_intentos_codigo'] ?? 5);
 
 // Cancelar verificación pendiente y volver al formulario
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'cancelar_verificacion') {
+    // Revisa que la petición provenga de un formulario válido de la página.
     if (!csrf_valido()) {
         http_response_code(400);
         $errores[] = 'Solicitud inválida. Recarga la página e inténtalo de nuevo.';
     } else {
+        // Borra los datos temporales del registro y recarga la pantalla inicial.
         unset($_SESSION['pendiente_registro']);
         redirigir('registro.php');
     }
@@ -43,6 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'reenv
         $_SESSION['pendiente_registro']['expira'] = time() + ($expMin * 60);
         $_SESSION['pendiente_registro']['intentos'] = 0;
 
+        // Envía el nuevo código al correo y anota el reenvío en la bitácora.
         if (enviar_codigo_correo($pend['correo'], 'Código de verificación de cuenta', $nuevoCodigo, 'crear tu cuenta')) {
             bitacora(null, 'CODIGO_REGISTRO_REENVIADO', $pend['correo']);
             flash('Se envió un nuevo código de verificación a tu correo.');
@@ -72,6 +76,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'verif
             unset($_SESSION['pendiente_registro']);
             bitacora(null, 'CODIGO_REGISTRO_BLOQUEADO', (string)($pend['correo'] ?? ''));
             $errores[] = 'Se excedió el número máximo de intentos. Completa el registro nuevamente.';
+        // Revisa que el código tenga 6 dígitos y coincida con el enviado.
         } elseif (!preg_match('/^\d{6}$/', $codigoIngresado) || !hash_equals((string)$pend['codigo'], $codigoIngresado)) {
             $_SESSION['pendiente_registro']['intentos'] = (int)($pend['intentos'] ?? 0) + 1;
             $restantes = $maxIntentosCodigo - (int)$_SESSION['pendiente_registro']['intentos'];
@@ -82,6 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'verif
         } else {
             // Código válido: insertar en usuarios respetando esquema y triggers de equipo_4
             try {
+                // Busca el identificador del rol elegido antes de guardar la cuenta.
                 $pdo = db();
                 $st = $pdo->prepare('SELECT id_rol FROM roles WHERE nombre_rol = :n');
                 $st->execute([':n' => $pend['rol']]);
@@ -102,6 +108,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'verif
                         ':h' => $pend['password_hash'],
                         ':r' => (int)$idRol,
                     ]);
+                    // Limpia los datos pendientes, registra la creación y lleva al inicio de sesión.
                     $nuevoId = (int)$pdo->lastInsertId();
                     unset($_SESSION['pendiente_registro']);
                     bitacora($nuevoId, 'REGISTRO', 'Rol: ' . $pend['rol'] . ' (correo verificado)');
@@ -128,6 +135,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? 'crear') === '
         http_response_code(400);
         $errores[] = 'Solicitud inválida. Recarga la página e inténtalo de nuevo.';
     } else {
+        // Toma y limpia los datos escritos en el formulario de registro.
         $nombre = trim((string)($_POST['nombre'] ?? ''));
         $correo = strtolower(trim((string)($_POST['correo'] ?? '')));
         $pass = (string)($_POST['password'] ?? '');
@@ -160,6 +168,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? 'crear') === '
             $errores[] = 'Rol no permitido.';
         }
 
+        // Si los datos pasan las validaciones, revisa rol y disponibilidad del correo en la base de datos.
         if (!$errores) {
             try {
                 $stRol = db()->prepare('SELECT id_rol FROM roles WHERE nombre_rol = :n');
@@ -191,6 +200,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? 'crear') === '
                             'intentos'      => 0,
                         ];
 
+                        // Envía el código por correo; si falla el envío, borra la solicitud temporal.
                         if (enviar_codigo_correo($correo, 'Código de verificación de cuenta', $codigo, 'crear tu cuenta')) {
                             bitacora(null, 'CODIGO_REGISTRO_ENVIADO', $correo);
                             flash("Enviamos un código de 6 dígitos a {$correo}. Ingrésalo para activar tu cuenta.");
@@ -220,11 +230,13 @@ $mensajeFlash = flash();
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Registro · Biblioteca</title>
+    <!-- Ícono de pestaña y hoja de estilos de la aplicación. -->
     <link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
     <link rel="stylesheet" href="assets/css/estilos.css">
 </head>
 <body class="auth">
 <div class="auth-caja">
+    <!-- Panel izquierdo con identidad del sistema, invitación y dibujo decorativo. -->
     <aside class="auth-lado">
         <div class="marca"><img src="assets/img/logo.svg" alt="" width="42" height="42"> Biblioteca</div>
         <div class="texto-lado">
@@ -239,6 +251,7 @@ $mensajeFlash = flash();
             <h1>Verificar correo</h1>
             <p class="sub">Ingresa el código de 6 dígitos enviado a <strong><?= e($correoPendiente) ?></strong>.</p>
 
+            <!-- Muestra mensajes de confirmación o errores ocurridos al validar el código. -->
             <?php if ($mensajeFlash): ?>
                 <p class="alerta ok"><?= e($mensajeFlash) ?></p>
             <?php endif; ?>
@@ -246,6 +259,7 @@ $mensajeFlash = flash();
                 <p class="alerta error"><?= e($err) ?></p>
             <?php endforeach; ?>
 
+            <!-- Formulario para ingresar el código de 6 dígitos y terminar de crear la cuenta. -->
             <form method="post" autocomplete="off" novalidate>
                 <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
                 <input type="hidden" name="accion" value="verificar_codigo">
@@ -275,6 +289,7 @@ $mensajeFlash = flash();
             <h1>Crear cuenta</h1>
             <p class="sub">Completa tus datos para registrarte.</p>
 
+            <!-- Muestra avisos o errores del primer paso de registro. -->
             <?php if ($mensajeFlash): ?>
                 <p class="alerta ok"><?= e($mensajeFlash) ?></p>
             <?php endif; ?>
@@ -282,8 +297,10 @@ $mensajeFlash = flash();
                 <p class="alerta error"><?= e($err) ?></p>
             <?php endforeach; ?>
 
+            <!-- Contenedor donde JavaScript muestra errores detectados antes de enviar. -->
             <div id="errores-cliente" class="alerta error" hidden></div>
 
+            <!-- Formulario inicial de registro protegido con token y ventana de captcha. -->
             <form method="post" autocomplete="off" novalidate data-captcha-form="registro">
                 <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
                 <input type="hidden" name="accion" value="crear">
@@ -345,15 +362,18 @@ $mensajeFlash = flash();
                     <input id="password2" name="password2" type="password" minlength="8" maxlength="72" required autocomplete="new-password">
                     <button type="button" class="ojo" data-objetivo="password2" aria-label="Mostrar contraseña" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
                 </div>
+                <!-- Aviso en vivo que indica si ambas contraseñas coinciden. -->
                 <p id="coincidencia-password" class="estado-coincidencia" aria-live="polite" hidden></p>
 
                 <button type="submit">Registrarme</button>
             </form>
         <?php endif; ?>
 
+        <!-- Enlace para ir a iniciar sesión si ya se cuenta con usuario. -->
         <p class="pie">¿Ya tienes cuenta? <a href="login.php">Inicia sesión</a></p>
     </main>
 </div>
+<!-- Ventana emergente del captcha y scripts de apoyo en la página. -->
 <?php require __DIR__ . '/captcha_modal.php'; ?>
 <script src="assets/js/login.js"></script>
 <script src="assets/js/captcha_modal.js"></script>
